@@ -20,7 +20,7 @@ url = "2.5"
 uuid = { version = "1.8", features = ["serde", "v4"] }
 chrono = { version = "0.4", features = ["serde"] }
 percent-encoding = "2.3"
-reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "query", "form", "rustls"] }
+{{upload_dependencies}}reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "query", "form", "rustls", "stream"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

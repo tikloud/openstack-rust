@@ -166,10 +166,19 @@ def main() -> None:
         ),
         "extra_dependencies": "",
         "extra_dev_dependencies": "",
+        "upload_dependencies": "",
     }
     if service_key == "keystone":
-        values["extra_dependencies"] = 'async-trait = "0.1"\nsecrecy = "0.10"\nthiserror = "2"'
+        values["extra_dependencies"] = (
+            'async-trait = "0.1"\nsecrecy = "0.10"\nthiserror = "2"\n'
+            'tokio = { version = "1", features = ["sync"] }'
+        )
         values["extra_dev_dependencies"] = 'wiremock = "0.6"\n'
+    if service.get("uploads"):
+        values["upload_dependencies"] = (
+            'tokio = { version = "1", features = ["fs"] }\n'
+            'tokio-util = { version = "0.7", features = ["codec"] }\n'
+        )
 
     mode = service["base_url_mode"]
     version = service.get("version_prefix")

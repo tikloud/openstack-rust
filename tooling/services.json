@@ -4,7 +4,9 @@
     "crate": "openstack-keystone",
     "component": "Keystone",
     "display_name": "Identity (Keystone)",
-    "service_types": ["identity"],
+    "service_types": [
+      "identity"
+    ],
     "version_prefix": "v3",
     "base_url_mode": "endpoint",
     "upstream_dir": "openstack_types/data/identity",
@@ -16,19 +18,24 @@
     "crate": "openstack-glance",
     "component": "Glance",
     "display_name": "Image (Glance)",
-    "service_types": ["image"],
+    "service_types": [
+      "image"
+    ],
     "version_prefix": "v2",
     "base_url_mode": "endpoint",
     "upstream_dir": "openstack_types/data/image",
     "upstream_path": "openstack_types/data/image/v2.18.yaml",
-    "versioned": true
+    "versioned": true,
+    "uploads": true
   },
   "nova": {
     "repo": "openstack-nova-rs",
     "crate": "openstack-nova",
     "component": "Nova",
     "display_name": "Compute (Nova)",
-    "service_types": ["compute"],
+    "service_types": [
+      "compute"
+    ],
     "version_prefix": "v2.1",
     "base_url_mode": "project",
     "strip_path_prefix": "v2.1",
@@ -41,7 +48,9 @@
     "crate": "openstack-placement",
     "component": "Placement",
     "display_name": "Placement",
-    "service_types": ["placement"],
+    "service_types": [
+      "placement"
+    ],
     "version_prefix": null,
     "base_url_mode": "endpoint",
     "upstream_dir": "openstack_types/data/placement",
@@ -53,7 +62,9 @@
     "crate": "openstack-neutron",
     "component": "Neutron",
     "display_name": "Networking (Neutron)",
-    "service_types": ["network"],
+    "service_types": [
+      "network"
+    ],
     "version_prefix": "v2.0",
     "base_url_mode": "endpoint",
     "upstream_dir": "openstack_types/data/network",
@@ -65,7 +76,10 @@
     "crate": "openstack-cinder",
     "component": "Cinder",
     "display_name": "Block Storage (Cinder)",
-    "service_types": ["volumev3", "block-storage"],
+    "service_types": [
+      "volumev3",
+      "block-storage"
+    ],
     "version_prefix": "v3",
     "base_url_mode": "project",
     "strip_path_prefix": "v3",
@@ -78,19 +92,24 @@
     "crate": "openstack-swift",
     "component": "Swift",
     "display_name": "Object Storage (Swift)",
-    "service_types": ["object-store"],
+    "service_types": [
+      "object-store"
+    ],
     "version_prefix": "v1",
     "base_url_mode": "root",
     "upstream_dir": "openstack_types/data/object-store",
     "upstream_path": "openstack_types/data/object-store/v1.yaml",
-    "versioned": false
+    "versioned": false,
+    "uploads": true
   },
   "ironic": {
     "repo": "openstack-ironic-rs",
     "crate": "openstack-ironic",
     "component": "Ironic",
     "display_name": "Bare Metal (Ironic)",
-    "service_types": ["baremetal"],
+    "service_types": [
+      "baremetal"
+    ],
     "version_prefix": "v1",
     "base_url_mode": "endpoint",
     "upstream_dir": "openstack_types/data/baremetal",
@@ -102,7 +121,9 @@
     "crate": "openstack-octavia",
     "component": "Octavia",
     "display_name": "Load Balancer (Octavia)",
-    "service_types": ["load-balancer"],
+    "service_types": [
+      "load-balancer"
+    ],
     "version_prefix": "v2",
     "base_url_mode": "endpoint",
     "upstream_dir": "openstack_types/data/load-balancer",
@@ -114,7 +135,9 @@
     "crate": "openstack-designate",
     "component": "Designate",
     "display_name": "DNS (Designate)",
-    "service_types": ["dns"],
+    "service_types": [
+      "dns"
+    ],
     "version_prefix": "v2",
     "base_url_mode": "endpoint",
     "upstream_dir": "openstack_types/data/dns",
@@ -126,7 +149,10 @@
     "crate": "openstack-manila",
     "component": "Manila",
     "display_name": "Shared File Systems (Manila)",
-    "service_types": ["sharev2", "shared-file-system"],
+    "service_types": [
+      "sharev2",
+      "shared-file-system"
+    ],
     "version_prefix": null,
     "base_url_mode": "endpoint",
     "upstream_dir": "openstack_types/data/shared-file-system",
@@ -138,19 +164,24 @@
     "crate": "openstack-barbican",
     "component": "Barbican",
     "display_name": "Key Manager (Barbican)",
-    "service_types": ["key-manager"],
+    "service_types": [
+      "key-manager"
+    ],
     "version_prefix": "v1",
     "base_url_mode": "endpoint",
     "upstream_dir": "openstack_types/data/key-manager",
     "upstream_path": "openstack_types/data/key-manager/v1.3.yaml",
-    "versioned": true
+    "versioned": true,
+    "uploads": true
   },
   "magnum": {
     "repo": "openstack-magnum-rs",
     "crate": "openstack-magnum",
     "component": "Magnum",
     "display_name": "Container Infrastructure Management (Magnum)",
-    "service_types": ["container-infrastructure-management"],
+    "service_types": [
+      "container-infrastructure-management"
+    ],
     "version_prefix": "v1",
     "base_url_mode": "endpoint",
     "upstream_dir": "openstack_types/data/container-infrastructure-management",
@@ -162,7 +193,9 @@
     "crate": "openstack-cyborg",
     "component": "Cyborg",
     "display_name": "Accelerator Lifecycle Management (Cyborg)",
-    "service_types": ["accelerator"],
+    "service_types": [
+      "accelerator"
+    ],
     "version_prefix": "v2",
     "base_url_mode": "endpoint",
     "upstream_dir": "openstack_types/data/accelerator",
