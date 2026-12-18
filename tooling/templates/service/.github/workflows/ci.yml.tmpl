@@ -1,0 +1,16 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: tikloud/openstack-rust/.github/workflows/service-ci.yml@{{toolkit_sha}}
+    with:
+      toolkit-ref: {{toolkit_sha}}
+      service: {{service}}

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: cargo doc --locked --workspace --no-deps
+  tooling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install --disable-pip-version-check -r tooling/requirements.txt
+      - name: Compile tooling
+        run: python3 -m compileall -q tooling
+      - name: Validate service manifest
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          services = json.loads(Path("tooling/services.json").read_text())
+          expected = {
+              "keystone", "glance", "nova", "placement", "neutron", "cinder",
+              "swift", "ironic", "octavia", "designate", "manila", "barbican",
+              "magnum", "cyborg",
+          }
+          assert set(services) == expected, (set(services) ^ expected)
+          for key, service in services.items():
+              assert service["repo"] == f"openstack-{key}-rs", key
+              assert service["crate"] == f"openstack-{key}", key
+              assert service["upstream_path"].startswith(service["upstream_dir"] + "/"), key
+          print(f"{len(services)} services validated")
+          PY

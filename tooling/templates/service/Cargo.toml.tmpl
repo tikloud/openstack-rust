@@ -1,0 +1,27 @@
+[package]
+name = "{{crate}}"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Rust client for the OpenStack {{display_name}} API"
+repository = "https://github.com/tikloud/{{repo}}"
+readme = "README.md"
+keywords = ["openstack", "{{component_lower}}", "sdk", "api"]
+categories = ["api-bindings"]
+
+[dependencies]
+openstack-core = { git = "https://github.com/tikloud/openstack-rust", tag = "{{core_tag}}" }
+{{extra_dependencies}}
+serde = { version = "1.0", features = ["derive"] }
+serde_with = { version = "3.8", default-features = false, features = ["base64", "std", "macros"] }
+serde_json = "1.0"
+serde_repr = "0.1"
+url = "2.5"
+uuid = { version = "1.8", features = ["serde", "v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+percent-encoding = "2.3"
+reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "query", "form", "rustls"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+{{extra_dev_dependencies}}

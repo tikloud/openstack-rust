@@ -1,0 +1,86 @@
+name: Service CI
+
+on:
+  workflow_call:
+    inputs:
+      toolkit-ref:
+        description: Commit SHA of tikloud/openstack-rust containing the tooling
+        required: true
+        type: string
+      service:
+        description: Service key from tooling/services.json
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out service repository
+        uses: actions/checkout@v7
+
+      - name: Check out OpenStack Rust toolkit
+        uses: actions/checkout@v7
+        with:
+          repository: tikloud/openstack-rust
+          ref: ${{ inputs.toolkit-ref }}
+          path: .openstack-rust
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install toolkit Python dependencies
+        run: python3 -m pip install --disable-pip-version-check -r .openstack-rust/tooling/requirements.txt
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install pinned OpenAPI Generator
+        run: |
+          JAR="$(bash .openstack-rust/tooling/install_generator.sh)"
+          echo "OPENAPI_GENERATOR_JAR=$JAR" >> "$GITHUB_ENV"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Resolve package metadata
+        run: |
+          PACKAGE="$(python3 -c "import tomllib; print(tomllib.load(open('Cargo.toml','rb'))['package']['name'])")"
+          echo "PACKAGE=$PACKAGE" >> "$GITHUB_ENV"
+
+      - name: Regenerate client from pinned spec
+        run: |
+          python3 .openstack-rust/tooling/generate_service.py \
+            --service "${{ inputs.service }}" \
+            --package "$PACKAGE" \
+            --repo-root . \
+            --generator "java -jar $OPENAPI_GENERATOR_JAR"
+
+      - name: Fail on uncommitted generated changes
+        run: git diff --exit-code -- src/apis src/models
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --locked --all-targets
+
+      - name: Build documentation
+        run: cargo doc --locked --no-deps

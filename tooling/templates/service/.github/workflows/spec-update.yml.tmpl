@@ -1,0 +1,17 @@
+name: Spec update
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    uses: tikloud/openstack-rust/.github/workflows/service-spec-update.yml@{{toolkit_sha}}
+    with:
+      toolkit-ref: {{toolkit_sha}}
+      service: {{service}}

@@ -1,0 +1,16 @@
+name: Core update
+
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    uses: tikloud/openstack-rust/.github/workflows/service-core-update.yml@{{toolkit_sha}}
+    with:
+      toolkit-ref: {{toolkit_sha}}
