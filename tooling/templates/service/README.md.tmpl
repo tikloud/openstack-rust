@@ -40,7 +40,7 @@ existing token, then call any operation in [`src/apis`](src/apis):
 use std::sync::Arc;
 
 use openstack_core::{Session, StaticTokenProvider, TokenProvider};
-use {{crate}}::{Client, SERVICE_TYPES};
+use {{crate_ident}}::{Client, SERVICE_TYPES};
 
 # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 let provider: Arc<dyn TokenProvider> = Arc::new(StaticTokenProvider::from_value(

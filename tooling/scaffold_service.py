@@ -144,6 +144,7 @@ def main() -> None:
         "service": service_key,
         "repo": service["repo"],
         "crate": service["crate"],
+        "crate_ident": service["crate"].replace("-", "_"),
         "component_lower": service["component"].lower(),
         "display_name": service["display_name"],
         "core_tag": args.core_tag,
