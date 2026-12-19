@@ -79,10 +79,23 @@ jobs:
           git add Cargo.toml Cargo.lock
           git commit -m "Update openstack-core to ${TAG}"
           git push -u origin "$BRANCH"
-          gh pr create \
+          PR_BODY="$(mktemp)"
+          cat > "$PR_BODY" <<EOF
+          Automated dependency update for `openstack-core` to `${TAG}`.
+
+          Formatting, Clippy and tests passed before this PR was opened. Review the core changelog before merging.
+          EOF
+          if gh pr create \
             --base main \
             --head "$BRANCH" \
             --title "Update openstack-core to ${TAG}" \
-            --body "Automated dependency update for \`openstack-core\` to \`${TAG}\`.
-
-          Formatting, Clippy and tests passed before this PR was opened. Review the core changelog before merging."
+            --body-file "$PR_BODY"; then
+            echo "Opened pull request."
+          else
+            echo "::warning title=Automatic PR creation blocked::The tested branch ${BRANCH} was pushed, but the organization policy prevented GitHub Actions from opening the pull request."
+            {
+              echo "### Pull request not opened automatically"
+              echo "The tested branch \`${BRANCH}\` was pushed, but GitHub Actions is not allowed to create pull requests in this organization."
+              echo "Open the pull request here: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

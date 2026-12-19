@@ -112,14 +112,27 @@ jobs:
           git add spec src/apis src/models
           git commit -m "Update OpenAPI spec to ${VERSION}"
           git push -u origin "$BRANCH"
-          gh pr create \
+          PR_BODY="$(mktemp)"
+          cat > "$PR_BODY" <<EOF
+          Automated spec refresh for `${{ inputs.service }}`.
+
+          - Updated `spec/openapi.yaml` and `spec/upstream.json`.
+          - Regenerated `src/apis` and `src/models` with the pinned generator.
+          - Formatting, Clippy and tests passed before this PR was opened.
+
+          Review the upstream spec diff and the regenerated API changes. This PR is never auto-merged. Pull requests created with `GITHUB_TOKEN` do not trigger normal CI workflows; a maintainer can re-run checks after closing and reopening the PR if branch protection requires it.
+          EOF
+          if gh pr create \
             --base main \
             --head "$BRANCH" \
             --title "Update OpenAPI spec to ${VERSION}" \
-            --body "Automated spec refresh for \`${{ inputs.service }}\`.
-
-          - Updated \`spec/openapi.yaml\` and \`spec/upstream.json\`.
-          - Regenerated \`src/apis\` and \`src/models\` with the pinned generator.
-          - Formatting, Clippy and tests passed before this PR was opened.
-
-          Review the upstream spec diff and the regenerated API changes. This PR is never auto-merged. Pull requests created with \`GITHUB_TOKEN\` do not trigger normal CI workflows; a maintainer can re-run the checks after pushing an empty commit or by closing and reopening the PR if required by branch protection."
+            --body-file "$PR_BODY"; then
+            echo "Opened pull request."
+          else
+            echo "::warning title=Automatic PR creation blocked::The tested branch ${BRANCH} was pushed, but the organization policy prevented GitHub Actions from opening the pull request."
+            {
+              echo "### Pull request not opened automatically"
+              echo "The tested branch \`${BRANCH}\` was pushed, but GitHub Actions is not allowed to create pull requests in this organization."
+              echo "Open the pull request here: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
