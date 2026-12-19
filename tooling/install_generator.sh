@@ -2,7 +2,7 @@
 set -euo pipefail
 
 VERSION="${OPENAPI_GENERATOR_VERSION:-7.28.0}"
-SHA256="${OPENAPI_GENERATOR_SHA256:-5790e99b92fb0d3c423aebe524222fbb7b835e7088bafcc4f241f93f73845b00}"
+SHA256="${OPENAPI_GENERATOR_SHA256:-f7c002c8f0c5a6d445e796bf483faf84db32520ab6bec48fac87b93f8e56b3ca}"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/openapi-generator-cli"
 DEST="${1:-${CACHE_DIR}/openapi-generator-cli-${VERSION}.jar}"
 URL="${OPENAPI_GENERATOR_URL:-https://github.com/OpenAPITools/openapi-generator/releases/download/v${VERSION}/openapi-generator-cli-${VERSION}.jar}"

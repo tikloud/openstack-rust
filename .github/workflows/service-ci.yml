@@ -48,7 +48,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/openapi-generator-cli
-          key: openapi-generator-7.28.0-5790e99b92fb0d3c423aebe524222fbb7b835e7088bafcc4f241f93f73845b00
+          key: openapi-generator-7.28.0-f7c002c8f0c5a6d445e796bf483faf84db32520ab6bec48fac87b93f8e56b3ca
 
       - name: Install pinned OpenAPI Generator
         run: |
