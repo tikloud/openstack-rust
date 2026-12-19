@@ -90,10 +90,12 @@ them or clone the toolkit and pass `--repo-root`.
 
 - `.github/workflows/ci.yml` — regeneration drift check, format, lint, tests,
   docs.
-- `.github/workflows/spec-update.yml` — weekly upstream spec check. Opens a
-  tested pull request; never auto-merges or pushes to `main`.
+- `.github/workflows/spec-update.yml` — weekly upstream spec check. Pushes a
+  tested branch and opens a pull request when organization policy permits it;
+  never auto-merges or pushes to `main`.
 - `.github/workflows/core-update.yml` — watches for new `openstack-core`
-  releases and opens a tested dependency-bump pull request.
+  releases, tests the bump and opens a pull request when organization policy
+  permits it.
 - `.github/workflows/release.yml` — manual tag/release workflow.
 - `.github/dependabot.yml` — weekly grouped Cargo and GitHub Actions updates.
 

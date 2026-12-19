@@ -61,6 +61,23 @@ path. Swift resolves the service root because the catalog endpoint includes the
 account. These rules live in `services.json`, the generator and the client
 template.
 
+## Bot pull requests and organization policy
+
+The spec-update and core-update workflows try to open a pull request with the
+workflow's `GITHUB_TOKEN`. GitHub organizations can forbid Actions from
+creating pull requests. When that policy is active:
+
+- the workflow still regenerates, runs formatting, Clippy and tests, and pushes
+  the tested `automation/...` branch;
+- `gh pr create` is denied, so the workflow records a warning and writes a
+  compare URL to the job summary instead of failing;
+- no pull request is opened and nothing is merged.
+
+An organization owner can enable automatic PR creation in **Organization
+Settings → Actions → General → Workflow permissions → Allow GitHub Actions to
+create and approve pull requests**. No personal access token is required after
+that setting is enabled.
+
 ## Local development
 
 ```sh
