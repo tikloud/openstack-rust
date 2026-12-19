@@ -110,8 +110,9 @@ def main() -> None:
 
     services = json.loads((HERE / "services.json").read_text(encoding="utf-8"))
     release = json.loads((HERE / "openstack-release.json").read_text(encoding="utf-8"))
-    core_tag = args.core_tag or f"v{release['version']}"
+    core_tag = args.core_tag or f"v{release['core_version']}"
     service_key = args.service
+    service_version = release["services"][service_key]
     service = services[service_key]
     target = (args.output_root / service["repo"]).resolve()
     if target.exists():
@@ -150,7 +151,7 @@ def main() -> None:
         "component_lower": service["component"].lower(),
         "display_name": service["display_name"],
         "core_tag": core_tag,
-        "version": release["version"],
+        "version": service_version,
         "openstack_release": release["series"],
         "toolkit_sha": args.toolkit_sha,
         "service_types": ", ".join(f'"{item}"' for item in service["service_types"]),
@@ -256,6 +257,7 @@ def main() -> None:
         "spec_version": spec_version,
         "title": spec_title,
         "openstack_release": release["series"],
+        "openstack_service_version": service_version,
     }
     (target / "spec" / "upstream.json").write_text(
         json.dumps(lock, indent=2) + "\n", encoding="utf-8"

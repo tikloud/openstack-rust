@@ -35,6 +35,8 @@ jobs:
               sys.exit(f"version {version!r} is not YEAR.SERIES.PATCH")
           if not version.startswith(release["series"] + "."):
               sys.exit(f"version {version!r} does not belong to OpenStack release {release['series']!r}")
+          if version != release["core_version"]:
+              sys.exit(f"version {version!r} does not match core_version {release['core_version']!r}")
           PY
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings

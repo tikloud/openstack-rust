@@ -1,5 +1,21 @@
 {
   "series": "2026.2",
   "codename": "Hibiscus",
-  "version": "2026.2.0"
+  "core_version": "2026.2.0",
+  "services": {
+    "keystone": "30.0.0",
+    "glance": "33.0.0",
+    "nova": "34.1.0",
+    "placement": "16.0.0",
+    "neutron": "29.0.0",
+    "cinder": "29.3.0",
+    "swift": "2.38.3",
+    "ironic": "39.1.0",
+    "octavia": "19.0.0",
+    "designate": "23.0.0",
+    "manila": "23.0.2",
+    "barbican": "23.0.0",
+    "magnum": "23.0.0",
+    "cyborg": "17.0.1"
+  }
 }

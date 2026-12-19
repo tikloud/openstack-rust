@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: OpenStack-aligned release version, for example 2026.2.0
+        description: Upstream OpenStack service version, for example 34.1.0
         required: true
         type: string
 
@@ -21,7 +21,7 @@ jobs:
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
 
-      - name: Verify version matches OpenStack release and Cargo.toml
+      - name: Verify version matches the OpenStack service and Cargo.toml
         env:
           VERSION: ${{ inputs.version }}
         run: |
@@ -30,18 +30,24 @@ jobs:
           version = os.environ["VERSION"]
           cargo = tomllib.load(open("Cargo.toml", "rb"))
           cargo_version = cargo["package"]["version"]
-          release = cargo["package"].get("metadata", {}).get("openstack", {}).get("release")
-          upstream = json.load(open("spec/upstream.json")).get("openstack_release")
-          if not release:
-              sys.exit("Cargo.toml is missing package.metadata.openstack.release")
-          if upstream != release:
-              sys.exit(f"spec/upstream.json release {upstream!r} does not match Cargo.toml release {release!r}")
+          metadata = cargo["package"].get("metadata", {}).get("openstack", {})
+          release = metadata.get("release")
+          upstream_version = metadata.get("upstream_version")
+          upstream = json.load(open("spec/upstream.json"))
+          spec_release = upstream.get("openstack_release")
+          spec_version = upstream.get("openstack_service_version")
+          if not release or not upstream_version:
+              sys.exit("Cargo.toml is missing package.metadata.openstack release/upstream_version")
+          if spec_release != release:
+              sys.exit(f"spec release {spec_release!r} does not match Cargo.toml release {release!r}")
+          if spec_version != upstream_version:
+              sys.exit(f"spec service version {spec_version!r} does not match Cargo.toml upstream_version {upstream_version!r}")
+          if not re.match(r"^\d+\.\d+\.\d+(?:\+client\.\d+)?$", version):
+              sys.exit(f"version {version!r} is not SERVICE.MAJOR.MINOR or SERVICE.MAJOR.MINOR+client.N")
           if version != cargo_version:
               sys.exit(f"version {version!r} does not match Cargo.toml version {cargo_version!r}")
-          if not re.match(r"^\d{4}\.\d+\.\d+$", version):
-              sys.exit(f"version {version!r} is not YEAR.SERIES.PATCH")
-          if not version.startswith(release + "."):
-              sys.exit(f"version {version!r} does not belong to OpenStack release {release!r}")
+          if version.split("+", 1)[0] != upstream_version:
+              sys.exit(f"version {version!r} does not match upstream OpenStack service version {upstream_version!r}")
           PY
 
       - name: Test before release
@@ -63,5 +69,5 @@ jobs:
           fi
           gh release create "$TAG" \
             --target "$GITHUB_SHA" \
-            --title "$TAG — OpenStack ${VERSION%.*}" \
+            --title "$TAG" \
             --generate-notes

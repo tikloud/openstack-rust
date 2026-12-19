@@ -100,21 +100,30 @@ python3 tooling/generate_service.py \
 
 The service repositories depend on this repository by Git tag:
 `openstack-core = { git = "https://github.com/tikloud/openstack-rust", tag = "v2026.2.0" }`.
+Service crates use their own upstream-derived tags, for example
+`openstack-nova = { git = "https://github.com/tikloud/openstack-nova-rs", tag = "v34.1.0" }`.
 Crates are intentionally not published to crates.io.
 
 ## Release versioning
 
-Client releases follow the OpenStack release series:
+Each service client uses the version of its corresponding OpenStack service
+in the current OpenStack release, not one shared version:
 
-- OpenStack release `2026.2` (Hibiscus) uses Cargo version `2026.2.0` and Git
-  tag / GitHub Release `v2026.2.0`.
-- The patch component is the client revision within that OpenStack series:
-  `2026.2.1`, `2026.2.2`, and so on.
-- The next OpenStack series starts `2027.1.0`.
-- `tooling/openstack-release.json` records the current series and version.
-- Every crate declares `[package.metadata.openstack] release = "2026.2"` and
-  every service's `spec/upstream.json` records the same release. The release
-  workflow refuses a version whose `YEAR.SERIES` does not match that metadata.
+- OpenStack `2026.2` (Hibiscus) ships Keystone `30.0.0`, Glance `33.0.0`,
+  Nova `34.1.0`, Placement `16.0.0`, Neutron `29.0.0`, Cinder `29.3.0`, Swift
+  `2.38.3`, Ironic `39.1.0`, Octavia `19.0.0`, Designate `23.0.0`, Manila
+  `23.0.2`, Barbican `23.0.0`, Magnum `23.0.0`, and Cyborg `17.0.1`.
+- `tooling/openstack-release.json` is the mapping of OpenStack release to each
+  service version and the support-core version.
+- A service crate's Cargo version, Git tag, and GitHub Release use its service
+  version, for example `openstack-nova` tag `v34.1.0`.
+- A client-only fix without a new upstream service release uses Cargo build
+  metadata: `34.1.0+client.1`, tag `v34.1.0+client.1`.
+- `openstack-core` remains versioned with the support toolkit
+  (`2026.2.0` for this alignment).
+- Every service crate declares `[package.metadata.openstack]` with the
+  OpenStack release and `upstream_version`; `spec/upstream.json` records the
+  same values. The release workflow refuses a version that does not match.
 
 ## License
 
