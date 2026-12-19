@@ -102,13 +102,15 @@ def main() -> None:
     parser.add_argument("service", choices=sorted(json.loads((HERE / "services.json").read_text())))
     parser.add_argument("--output-root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--toolkit-sha", required=True)
-    parser.add_argument("--core-tag", default="v0.1.0")
+    parser.add_argument("--core-tag", default=None)
     parser.add_argument("--upstream-commit", default="main")
     parser.add_argument("--generator", default=os.environ.get("OPENAPI_GENERATOR", "openapi-generator"))
     parser.add_argument("--skip-generate", action="store_true")
     args = parser.parse_args()
 
     services = json.loads((HERE / "services.json").read_text(encoding="utf-8"))
+    release = json.loads((HERE / "openstack-release.json").read_text(encoding="utf-8"))
+    core_tag = args.core_tag or f"v{release['version']}"
     service_key = args.service
     service = services[service_key]
     target = (args.output_root / service["repo"]).resolve()
@@ -147,7 +149,9 @@ def main() -> None:
         "crate_ident": service["crate"].replace("-", "_"),
         "component_lower": service["component"].lower(),
         "display_name": service["display_name"],
-        "core_tag": args.core_tag,
+        "core_tag": core_tag,
+        "version": release["version"],
+        "openstack_release": release["series"],
         "toolkit_sha": args.toolkit_sha,
         "service_types": ", ".join(f'"{item}"' for item in service["service_types"]),
         "version_prefix": (
@@ -251,6 +255,7 @@ def main() -> None:
         "sha256": spec_digest,
         "spec_version": spec_version,
         "title": spec_title,
+        "openstack_release": release["series"],
     }
     (target / "spec" / "upstream.json").write_text(
         json.dumps(lock, indent=2) + "\n", encoding="utf-8"

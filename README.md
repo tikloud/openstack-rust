@@ -99,8 +99,22 @@ python3 tooling/generate_service.py \
 ```
 
 The service repositories depend on this repository by Git tag:
-`openstack-core = { git = "https://github.com/tikloud/openstack-rust", tag = "v0.1.0" }`.
+`openstack-core = { git = "https://github.com/tikloud/openstack-rust", tag = "v2026.2.0" }`.
 Crates are intentionally not published to crates.io.
+
+## Release versioning
+
+Client releases follow the OpenStack release series:
+
+- OpenStack release `2026.2` (Hibiscus) uses Cargo version `2026.2.0` and Git
+  tag / GitHub Release `v2026.2.0`.
+- The patch component is the client revision within that OpenStack series:
+  `2026.2.1`, `2026.2.2`, and so on.
+- The next OpenStack series starts `2027.1.0`.
+- `tooling/openstack-release.json` records the current series and version.
+- Every crate declares `[package.metadata.openstack] release = "2026.2"` and
+  every service's `spec/upstream.json` records the same release. The release
+  workflow refuses a version whose `YEAR.SERIES` does not match that metadata.
 
 ## License
 

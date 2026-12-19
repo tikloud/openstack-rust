@@ -3,8 +3,8 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Release tag matching workspace version, for example v0.1.0"
+      version:
+        description: "OpenStack-aligned release version, for example 2026.2.0"
         required: true
         type: string
 
@@ -20,18 +20,21 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - name: Verify tag matches workspace version
+      - name: Verify version matches OpenStack release and Cargo.toml
         env:
-          TAG: ${{ inputs.tag }}
+          VERSION: ${{ inputs.version }}
         run: |
           python3 - <<'PY'
-          import os, re, sys, tomllib
-          version = tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"]
-          tag = os.environ["TAG"]
-          if tag != f"v{version}":
-              sys.exit(f"tag {tag!r} does not match workspace version v{version}")
-          if not re.match(r"^v\d+\.\d+\.\d+$", tag):
-              sys.exit(f"tag {tag!r} is not vMAJOR.MINOR.PATCH")
+          import json, os, re, sys, tomllib
+          version = os.environ["VERSION"]
+          cargo_version = tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"]
+          release = json.load(open("tooling/openstack-release.json"))
+          if version != cargo_version:
+              sys.exit(f"version {version!r} does not match Cargo.toml version {cargo_version!r}")
+          if not re.match(r"^\d{4}\.\d+\.\d+$", version):
+              sys.exit(f"version {version!r} is not YEAR.SERIES.PATCH")
+          if not version.startswith(release["series"] + "."):
+              sys.exit(f"version {version!r} does not belong to OpenStack release {release['series']!r}")
           PY
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
@@ -39,14 +42,15 @@ jobs:
       - name: Create GitHub release and tag
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
+          TAG="v${VERSION}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "release $TAG already exists" >&2
             exit 1
           fi
           gh release create "$TAG" \
             --target "$GITHUB_SHA" \
-            --title "$TAG" \
+            --title "$TAG — OpenStack ${VERSION%.*}" \
             --generate-notes
