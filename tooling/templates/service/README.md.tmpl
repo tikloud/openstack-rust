@@ -42,19 +42,20 @@ use std::sync::Arc;
 use openstack_core::{Session, StaticTokenProvider, TokenProvider};
 use {{crate_ident}}::{Client, SERVICE_TYPES};
 
-# async fn example() -> Result<(), Box<dyn std::error::Error>> {
-let provider: Arc<dyn TokenProvider> = Arc::new(StaticTokenProvider::from_value(
-    std::env::var("OS_TOKEN")?,
-));
-let session = Session::new(provider)?
-    .with_endpoint(SERVICE_TYPES[0], &std::env::var("OS_ENDPOINT")?)?;
-let client = Client::new(session);
-let configuration = client.configuration().await?;
+async fn configure() -> Result<(), Box<dyn std::error::Error>> {
+    let provider: Arc<dyn TokenProvider> = Arc::new(StaticTokenProvider::from_value(
+        std::env::var("OS_TOKEN")?,
+    ));
+    let session = Session::new(provider)?
+        .with_endpoint(SERVICE_TYPES[0], &std::env::var("OS_ENDPOINT")?)?;
+    let client = Client::new(session);
+    let configuration = client.configuration().await?;
 
-// Every generated function accepts `&configuration`:
-// let response = apis::some_api::some_operation(&configuration, params).await?;
-# Ok(())
-# }
+    // Every generated function accepts `&configuration`:
+    // let response = apis::some_api::some_operation(&configuration, params).await?;
+    let _ = configuration;
+    Ok(())
+}
 ```
 
 `configuration()` fetches the current token, adds it as `X-Auth-Token` (not as
